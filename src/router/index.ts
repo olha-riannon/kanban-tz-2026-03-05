@@ -1,8 +1,22 @@
 import { createRouter, createWebHistory } from "vue-router";
+import Projects from "@/views/Projects.vue";
+import ProjectDetail from "@/views/ProjectDetails.vue";
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
-  routes: [],
+  routes: [
+    {
+      path: "/",
+      name: "Projects",
+      component: Projects,
+    },
+    {
+      path: "/projects/:id",
+      name: "ProjectDetails",
+      component: ProjectDetail,
+      props: true,
+    },
+  ],
 });
 
 export default router;

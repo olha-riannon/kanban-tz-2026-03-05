@@ -1,11 +1,5 @@
 <template>
-  <Projects />
+  <router-view />
 </template>
 
-<script lang="ts">
-import Projects from "./views/Projects.vue";
-
-export default {
-  components: { Projects },
-};
-</script>
+<script setup lang="ts"></script>
