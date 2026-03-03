@@ -61,14 +61,7 @@
 import { ref, computed } from "vue";
 import draggable from "vuedraggable";
 import dayjs from "dayjs";
-
-interface Task {
-  id: number;
-  name: string;
-  assignee?: string;
-  status: "To do" | "In progress" | "Done";
-  dueDate: string;
-}
+import type { Task } from "@/types/types";
 
 const props = defineProps<{
   tasks: Task[];

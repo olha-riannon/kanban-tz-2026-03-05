@@ -4,7 +4,6 @@
       <h3>Нове завдання</h3>
       <input v-model="name" placeholder="Назва завдання" />
       <select v-model="assignee">
-        <option value="">Виконавець не вказаний</option>
         <option v-for="user in users" :key="user" :value="user">
           {{ user }}
         </option>

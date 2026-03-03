@@ -41,16 +41,9 @@
 import { reactive, watch } from "vue";
 import draggable from "vuedraggable";
 import dayjs from "dayjs";
+import type { Task } from "@/types/types";
 
 type Status = "To do" | "In progress" | "Done";
-
-interface Task {
-  id: number;
-  name: string;
-  assignee?: string;
-  status: Status;
-  dueDate: string;
-}
 
 // --- Props ---
 const props = defineProps<{
