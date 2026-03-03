@@ -96,7 +96,7 @@ import "dayjs/locale/uk";
 export default defineComponent({
   setup() {
     const projectsStore = useProjectsStore();
-    projectsStore.loadProjects();
+    projectsStore.fetchProjects();
 
     const router = useRouter();
 

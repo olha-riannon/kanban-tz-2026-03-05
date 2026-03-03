@@ -76,33 +76,16 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { ref, computed, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useProjectsStore } from "../stores/projects";
-import dayjs from "dayjs";
-import "dayjs/locale/uk";
-
 import TaskTable from "./TaskTable.vue";
 import TaskKanban from "./TaskKanban.vue";
 import NewTaskModal from "./NewTaskModal.vue";
+import dayjs from "dayjs";
+import "dayjs/locale/uk";
 
-interface Task {
-  id: number;
-  name: string;
-  assignee?: string;
-  status: "To do" | "In progress" | "Done";
-  dueDate: string;
-}
-
-interface Project {
-  id: number;
-  name: string;
-  description?: string;
-  status: string;
-  createdAt: string;
-  updatedAt: string;
-  tasks: Task[];
-}
+import type { Task, Project } from "@/types/types";
 
 const route = useRoute();
 const router = useRouter();
@@ -110,31 +93,25 @@ const projectsStore = useProjectsStore();
 
 const projectId = Number(route.params.id);
 
-// Choice of project from store
-const project = computed<Project | undefined>(() => {
-  const p = projectsStore.projects.find((p) => p.id === projectId);
-  if (!p) return undefined;
-  return {
-    ...p,
-    updatedAt: (p as any).updatedAt || p.createdAt,
-  };
-});
-
-// Common array of tasks for table and kanban
-const tasks = ref<Task[]>([]);
-
-// Array of users
+// --- Users ---
 const users = ref<string[]>(["Alice", "Bob", "Charlie"]);
 
-// Add task modal
+// --- Modal & view mode ---
 const showModal = ref(false);
-
-// Viewing mode: table/kanban
 const viewMode = ref<"table" | "kanban">(
   (localStorage.getItem("taskViewMode") as "table" | "kanban") || "table",
 );
 watch(viewMode, (val) => localStorage.setItem("taskViewMode", val));
 
+// --- Computed project from store ---
+const project = computed<Project | undefined>(() =>
+  projectsStore.projects.find((p) => p.id === projectId),
+);
+
+// --- Tasks ref ---
+const tasks = ref<Task[]>([]);
+
+// --- Sync tasks when project changes ---
 watch(
   project,
   (p) => {
@@ -145,42 +122,51 @@ watch(
   { immediate: true },
 );
 
-// Adding a new task
-function addTask(taskData: {
+// --- Add new task ---
+async function addTask(taskData: {
   name: string;
   assignee?: string;
   status: Task["status"];
   dueDate: string;
 }) {
-  const task: Task = { id: Date.now(), ...taskData };
+  if (!project.value) return;
 
+  const task: Task = { id: Date.now(), ...taskData };
   const updatedTasks = [...tasks.value, task];
 
-  updateTasks(updatedTasks);
+  // Update locally
+  tasks.value = updatedTasks;
+
+  // Update API
+  try {
+    await projectsStore.updateProject(project.value.id, {
+      tasks: updatedTasks,
+    });
+  } catch (err) {
+    console.error("Cannot update tasks:", err);
+  }
 
   showModal.value = false;
 }
 
-// Updates from table/kanban
-function updateTasks(newTasks: Task[]) {
+// --- Update tasks from Kanban/Table ---
+async function updateTasks(newTasks: Task[]) {
+  if (!project.value) return;
+
   tasks.value = newTasks;
 
-  const projectIndex = projectsStore.projects.findIndex(
-    (p) => p.id === projectId,
-  );
-
-  // --- if project exists
-  if (projectIndex !== -1 && projectsStore.projects[projectIndex]) {
-    projectsStore.projects[projectIndex]!.tasks = [...newTasks];
-    projectsStore.saveProjects();
+  try {
+    await projectsStore.updateProject(project.value.id, { tasks: newTasks });
+  } catch (err) {
+    console.error("Cannot update tasks:", err);
   }
 }
 
-// Date formation
-const formatDate = (date: string) =>
-  dayjs(date).locale("uk").format("DD.MM.YYYY");
+// --- Format date ---
+const formatDate = (date?: string) =>
+  date ? dayjs(date).locale("uk").format("DD.MM.YYYY") : "–";
 
-// Return to previous page
+// --- Go back ---
 const goBack = () => router.back();
 </script>
 
