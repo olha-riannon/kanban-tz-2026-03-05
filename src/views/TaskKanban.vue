@@ -11,6 +11,7 @@
         v-model="localTasksByStatus[status]"
         group="tasks"
         item-key="id"
+        class="kanban-list"
         @end="onDragEnd"
       >
         <template #item="{ element: task }">
@@ -20,6 +21,15 @@
             </p>
             <p v-if="task.assignee">Виконавець: {{ task.assignee }}</p>
             <p>Термін: {{ formatDate(task.dueDate) }}</p>
+          </div>
+        </template>
+
+        <template #footer>
+          <div
+            v-if="!localTasksByStatus[status].length"
+            class="empty-drop-zone"
+          >
+            Перетягни завдання сюди
           </div>
         </template>
       </draggable>
@@ -116,5 +126,15 @@ const onDragEnd = () => {
   margin-bottom: 10px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
   cursor: grab;
+}
+
+.empty-drop-zone {
+  min-height: 60px;
+  border: 2px dashed #ccc;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #999;
 }
 </style>

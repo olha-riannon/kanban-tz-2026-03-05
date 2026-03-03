@@ -7,7 +7,11 @@ export const useProjectsStore = defineStore("projects", () => {
 
   function addProject(project: Project) {
     projects.value.push(project);
-    localStorage.setItem("projects.value", JSON.stringify(projects.value));
+    saveProjects();
+  }
+
+  function saveProjects() {
+    localStorage.setItem("projects", JSON.stringify(projects.value));
   }
 
   function loadProjects() {
@@ -15,5 +19,7 @@ export const useProjectsStore = defineStore("projects", () => {
     if (data) projects.value = JSON.parse(data);
   }
 
-  return { projects, addProject, loadProjects };
+  loadProjects();
+
+  return { projects, addProject, loadProjects, saveProjects };
 });

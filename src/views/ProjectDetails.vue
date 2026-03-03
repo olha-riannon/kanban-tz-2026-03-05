@@ -121,7 +121,7 @@ const project = computed<Project | undefined>(() => {
 });
 
 // Common array of tasks for table and kanban
-const tasks = ref<Task[]>(project.value?.tasks || []);
+const tasks = ref<Task[]>([]);
 
 // Array of users
 const users = ref<string[]>(["Alice", "Bob", "Charlie"]);
@@ -129,11 +129,21 @@ const users = ref<string[]>(["Alice", "Bob", "Charlie"]);
 // Add task modal
 const showModal = ref(false);
 
-// Viewing mode: table / kanban
+// Viewing mode: table/kanban
 const viewMode = ref<"table" | "kanban">(
   (localStorage.getItem("taskViewMode") as "table" | "kanban") || "table",
 );
 watch(viewMode, (val) => localStorage.setItem("taskViewMode", val));
+
+watch(
+  project,
+  (p) => {
+    if (p) {
+      tasks.value = [...p.tasks];
+    }
+  },
+  { immediate: true },
+);
 
 // Adding a new task
 function addTask(taskData: {
@@ -143,13 +153,27 @@ function addTask(taskData: {
   dueDate: string;
 }) {
   const task: Task = { id: Date.now(), ...taskData };
-  tasks.value.push(task);
+
+  const updatedTasks = [...tasks.value, task];
+
+  updateTasks(updatedTasks);
+
   showModal.value = false;
 }
 
 // Updates from table/kanban
 function updateTasks(newTasks: Task[]) {
   tasks.value = newTasks;
+
+  const projectIndex = projectsStore.projects.findIndex(
+    (p) => p.id === projectId,
+  );
+
+  // --- if project exists
+  if (projectIndex !== -1 && projectsStore.projects[projectIndex]) {
+    projectsStore.projects[projectIndex]!.tasks = [...newTasks];
+    projectsStore.saveProjects();
+  }
 }
 
 // Date formation
