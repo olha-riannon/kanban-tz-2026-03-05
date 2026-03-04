@@ -53,7 +53,6 @@
         :users="users"
         @update-tasks="updateTasks"
       />
-
       <TaskKanban
         v-if="viewMode === 'kanban'"
         :tasks="tasks"
@@ -79,6 +78,7 @@
 import { ref, computed, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useProjectsStore } from "../stores/projects";
+import { useTasksStore } from "../stores/tasks";
 import TaskTable from "./TaskTable.vue";
 import TaskKanban from "./TaskKanban.vue";
 import NewTaskModal from "./NewTaskModal.vue";
@@ -89,9 +89,17 @@ import type { Task, Project } from "@/types/types";
 
 const route = useRoute();
 const router = useRouter();
-const projectsStore = useProjectsStore();
 
-const projectId = Number(route.params.id);
+const projectsStore = useProjectsStore();
+const tasksStore = useTasksStore();
+
+const projectId = route.params.id as string;
+const project = computed<Project | undefined>(() =>
+  projectsStore.projects.find((p) => String(p.id) === projectId),
+);
+
+// --- Tasks filtered by project ---
+const tasks = computed(() => tasksStore.getTasksByProject(projectId));
 
 // --- Users ---
 const users = ref<string[]>(["Alice", "Bob", "Charlie"]);
@@ -99,27 +107,11 @@ const users = ref<string[]>(["Alice", "Bob", "Charlie"]);
 // --- Modal & view mode ---
 const showModal = ref(false);
 const viewMode = ref<"table" | "kanban">(
-  (localStorage.getItem("taskViewMode") as "table" | "kanban") || "table",
+  (localStorage.getItem(`project-${projectId}-view`) as "table" | "kanban") ||
+    "table",
 );
-watch(viewMode, (val) => localStorage.setItem("taskViewMode", val));
-
-// --- Computed project from store ---
-const project = computed<Project | undefined>(() =>
-  projectsStore.projects.find((p) => p.id === projectId),
-);
-
-// --- Tasks ref ---
-const tasks = ref<Task[]>([]);
-
-// --- Sync tasks when project changes ---
-watch(
-  project,
-  (p) => {
-    if (p) {
-      tasks.value = [...p.tasks];
-    }
-  },
-  { immediate: true },
+watch(viewMode, (val) =>
+  localStorage.setItem(`project-${projectId}-view`, val),
 );
 
 // --- Add new task ---
@@ -131,32 +123,27 @@ async function addTask(taskData: {
 }) {
   if (!project.value) return;
 
-  const task: Task = { id: Date.now(), ...taskData };
-  const updatedTasks = [...tasks.value, task];
+  const task: Task = {
+    id: Date.now(),
+    projectId: project.value.id,
+    ...taskData,
+  };
 
-  // Update locally
-  tasks.value = updatedTasks;
-
-  // Update API
   try {
-    await projectsStore.updateProject(project.value.id, {
-      tasks: updatedTasks,
-    });
+    await tasksStore.addTask(task);
   } catch (err) {
-    console.error("Cannot update tasks:", err);
+    console.error("Cannot add task:", err);
   }
 
   showModal.value = false;
 }
 
-// --- Update tasks from Kanban/Table ---
-async function updateTasks(newTasks: Task[]) {
-  if (!project.value) return;
-
-  tasks.value = newTasks;
-
+// --- Update tasks (drag & drop) ---
+async function updateTasks(updatedTasks: Task[]) {
   try {
-    await projectsStore.updateProject(project.value.id, { tasks: newTasks });
+    for (const task of updatedTasks) {
+      await tasksStore.updateTask(task.id, task);
+    }
   } catch (err) {
     console.error("Cannot update tasks:", err);
   }

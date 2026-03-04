@@ -9,7 +9,7 @@ export const useProjectsStore = defineStore("projects", () => {
   // --- Fetch all projects ---
   async function fetchProjects() {
     try {
-      const { data } = await api.get<Project[]>("/projects");
+      const { data } = await api.get<Project[]>("projects");
       projects.value = data;
     } catch (err) {
       console.error("Cannot fetch projects:", err);
@@ -19,7 +19,7 @@ export const useProjectsStore = defineStore("projects", () => {
   // --- Add new project ---
   async function addProject(project: Project) {
     try {
-      const { data } = await api.post<Project>("/projects", project);
+      const { data } = await api.post<Project>("projects", project);
       projects.value.push(data);
     } catch (err) {
       console.error("Cannot add project:", err);
@@ -29,7 +29,7 @@ export const useProjectsStore = defineStore("projects", () => {
   // --- Update existing project ---
   async function updateProject(id: number, updated: Partial<Project>) {
     try {
-      const { data } = await api.patch<Project>(`/projects/${id}`, updated);
+      const { data } = await api.patch<Project>(`projects/${id}`, updated);
       const index = projects.value.findIndex((p) => p.id === id);
       if (index !== -1) projects.value[index] = data;
     } catch (err) {
@@ -40,14 +40,14 @@ export const useProjectsStore = defineStore("projects", () => {
   // --- Delete project ---
   async function deleteProject(id: number) {
     try {
-      await api.delete(`/projects/${id}`);
+      await api.delete(`projects/${id}`);
       projects.value = projects.value.filter((p) => p.id !== id);
     } catch (err) {
       console.error("Cannot delete project:", err);
     }
   }
 
-  // --- Optional: find single project ---
+  // --- Find single project ---
   function getProjectById(id: number) {
     return projects.value.find((p) => p.id === id);
   }

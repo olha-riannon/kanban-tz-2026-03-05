@@ -1,61 +1,28 @@
-function getStorage(key: string) {
-  const data = localStorage.getItem(key);
-  return data ? JSON.parse(data) : [];
-}
+import axios from "axios";
 
-function setStorage(key: string, data: any) {
-  localStorage.setItem(key, JSON.stringify(data));
-}
+const BASE_URL = "https://69a854a137caab4b8c617218.mockapi.io/api/kanban";
 
 const api = {
-  get<T>(url: string): Promise<{ data: T }> {
-    return new Promise((resolve) => {
-      let data;
-      if (url === "/projects") {
-        data = getStorage("projects");
-      } else {
-        data = [];
-      }
-      setTimeout(() => resolve({ data }), 200); // small delay to simulate the request
-    });
+  get<T>(endpoint: string): Promise<{ data: T }> {
+    return axios
+      .get<T>(`${BASE_URL}/${endpoint}`)
+      .then((res) => ({ data: res.data }));
   },
 
-  post<T>(url: string, payload: any): Promise<{ data: T }> {
-    return new Promise((resolve) => {
-      if (url === "/projects") {
-        const projects = getStorage("projects");
-        projects.push(payload);
-        setStorage("projects", projects);
-        setTimeout(() => resolve({ data: payload }), 200);
-      }
-    });
+  post<T>(endpoint: string, payload: any): Promise<{ data: T }> {
+    return axios
+      .post<T>(`${BASE_URL}/${endpoint}`, payload)
+      .then((res) => ({ data: res.data }));
   },
 
-  patch<T>(url: string, payload: any): Promise<{ data: T }> {
-    return new Promise((resolve) => {
-      if (url.startsWith("/projects/")) {
-        const id = Number(url.split("/")[2]);
-        const projects = getStorage("projects");
-        const index = projects.findIndex((p: any) => p.id === id);
-        if (index !== -1) {
-          projects[index] = { ...projects[index], ...payload };
-          setStorage("projects", projects);
-          resolve({ data: projects[index] });
-        }
-      }
-    });
+  patch<T>(endpoint: string, payload: any): Promise<{ data: T }> {
+    return axios
+      .patch<T>(`${BASE_URL}/${endpoint}`, payload)
+      .then((res) => ({ data: res.data }));
   },
 
-  delete<T>(url: string): Promise<void> {
-    return new Promise((resolve) => {
-      if (url.startsWith("/projects/")) {
-        const id = Number(url.split("/")[2]);
-        const projects = getStorage("projects");
-        const updated = projects.filter((p: any) => p.id !== id);
-        setStorage("projects", updated);
-        resolve();
-      }
-    });
+  delete<T>(endpoint: string): Promise<void> {
+    return axios.delete(`${BASE_URL}/${endpoint}`).then(() => {});
   },
 };
 

@@ -1,7 +1,7 @@
 <template>
   <div class="project-tasks">
     <div class="header">
-      <h2>Завдання проєкту: {{ project.name }}</h2>
+      <h2>Завдання проєкту: {{ project?.name }}</h2>
 
       <div class="view-switch">
         <button
@@ -23,11 +23,17 @@
 
     <TaskTable
       v-if="viewMode === 'table'"
-      :tasks="tasks"
-      @updateTasks="tasks = $event"
+      :tasks="projectTasks"
+      :users="users"
+      @update-tasks="updateTasks"
     />
 
-    <TaskKanban v-else :tasks="tasks" @updateTasks="tasks = $event" />
+    <TaskKanban
+      v-else
+      :tasks="projectTasks"
+      :users="users"
+      @update-tasks="updateTasks"
+    />
 
     <NewTaskModal
       v-if="showModal"
@@ -39,38 +45,83 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from "vue";
+import { ref, computed, onMounted, watch } from "vue";
 import { useRoute } from "vue-router";
 import { useProjectsStore } from "../stores/projects";
+import { useTasksStore } from "../stores/tasks";
 import TaskTable from "./TaskTable.vue";
 import TaskKanban from "./TaskKanban.vue";
 import NewTaskModal from "./NewTaskModal.vue";
 
+import type { Task, Project } from "@/types/types";
+
 const route = useRoute();
 const projectsStore = useProjectsStore();
+const tasksStore = useTasksStore();
 
 const projectId = Number(route.params.id);
-const project = projectsStore.projects.find((p) => p.id === projectId);
-if (!project) throw new Error("Проєкт не знайдено");
 
-// Common set of tasks for both modes
-const tasks = ref([...project.tasks]);
+// --- Project ---
+const project = computed<Project | undefined>(() =>
+  projectsStore.projects.find((p) => p.id === projectId),
+);
 
-// Saving the selected mode
-const viewMode = ref(
-  localStorage.getItem(`project-${projectId}-view`) || "table",
+// --- Tasks for this project ---
+const projectTasks = computed<Task[]>(() =>
+  tasksStore.tasks.filter((t) => t.projectId === projectId),
+);
+
+// --- Fetch data on mount ---
+onMounted(() => {
+  projectsStore.fetchProjects();
+  tasksStore.fetchTasks();
+});
+
+// --- Modal & view mode ---
+const showModal = ref(false);
+const viewMode = ref<"table" | "kanban">(
+  (localStorage.getItem(`project-${projectId}-view`) as "table" | "kanban") ||
+    "table",
 );
 watch(viewMode, (val) =>
   localStorage.setItem(`project-${projectId}-view`, val),
 );
 
-const showModal = ref(false);
 const users = ref<string[]>(["Alice", "Bob", "Charlie"]);
 
-// Adding a new task
-function addTask(newTask: any) {
-  tasks.value.push(newTask);
+// --- Add task ---
+async function addTask(taskData: {
+  name: string;
+  assignee?: string;
+  status: Task["status"];
+  dueDate: string;
+}) {
+  if (!project.value) return;
+
+  const task: Task = {
+    id: Date.now(),
+    projectId: project.value.id,
+    ...taskData,
+  };
+
+  try {
+    await tasksStore.addTask(task);
+  } catch (err) {
+    console.error("Cannot add task:", err);
+  }
+
   showModal.value = false;
+}
+
+// --- Update tasks from table/kanban ---
+async function updateTasks(updatedTasks: Task[]) {
+  try {
+    for (const task of updatedTasks) {
+      await tasksStore.updateTask(task.id, task);
+    }
+  } catch (err) {
+    console.error("Cannot update tasks:", err);
+  }
 }
 </script>
 

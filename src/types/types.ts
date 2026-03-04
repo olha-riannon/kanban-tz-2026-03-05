@@ -4,6 +4,7 @@ export interface Task {
   assignee?: string;
   status: "To do" | "In progress" | "Done";
   dueDate: string;
+  projectId: number;
 }
 
 export interface Project {
@@ -13,5 +14,4 @@ export interface Project {
   status: string;
   createdAt: string;
   updatedAt?: string;
-  tasks: Task[];
 }

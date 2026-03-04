@@ -58,7 +58,7 @@
         >
           <td>{{ project.id }}</td>
           <td>{{ project.name }}</td>
-          <td>{{ project.tasks.length }}</td>
+          <td>{{ getTaskCount(project.id) }}</td>
           <td>{{ project.status }}</td>
           <td>
             {{ dayjs(project.createdAt).locale("uk").format("DD.MM.YYYY") }}
@@ -89,6 +89,7 @@
 import { defineComponent, ref, computed } from "vue";
 import { useRouter } from "vue-router";
 import { useProjectsStore } from "../stores/projects";
+import { useTasksStore } from "../stores/tasks";
 import type { Project } from "@/types/types";
 import dayjs from "dayjs";
 import "dayjs/locale/uk";
@@ -96,7 +97,9 @@ import "dayjs/locale/uk";
 export default defineComponent({
   setup() {
     const projectsStore = useProjectsStore();
+    const tasksStore = useTasksStore();
     projectsStore.fetchProjects();
+    tasksStore.fetchTasks();
 
     const router = useRouter();
 
@@ -114,16 +117,20 @@ export default defineComponent({
       status: 120,
       createdAt: 200,
     });
-    const sortKey = ref<keyof Project | null>(null);
+    const sortKey = ref<keyof Project | "tasks" | null>(null);
     const sortAsc = ref(true);
 
-    function sortBy(key: keyof Project) {
+    function sortBy(key: keyof Project | "tasks") {
       if (sortKey.value === key) {
         sortAsc.value = !sortAsc.value;
       } else {
         sortKey.value = key;
         sortAsc.value = true;
       }
+    }
+
+    function getTaskCount(projectId: number) {
+      return tasksStore.tasks.filter((t) => t.projectId === projectId).length;
     }
 
     const filteredAndSortedProjects = computed(() => {
@@ -144,12 +151,12 @@ export default defineComponent({
       if (sortKey.value !== null) {
         const key = sortKey.value;
         projects.sort((a, b) => {
-          let aValue: any = a[key];
-          let bValue: any = b[key];
+          let aValue: any = a[key as keyof Project];
+          let bValue: any = b[key as keyof Project];
 
           if (key === "tasks") {
-            aValue = a.tasks.length;
-            bValue = b.tasks.length;
+            aValue = getTaskCount(a.id);
+            bValue = getTaskCount(b.id);
           }
 
           if (typeof aValue === "string" && typeof bValue === "string") {
@@ -158,9 +165,7 @@ export default defineComponent({
               : bValue.localeCompare(aValue);
           }
 
-          if (aValue < bValue) return sortAsc.value ? -1 : 1;
-          if (aValue > bValue) return sortAsc.value ? 1 : -1;
-          return 0;
+          return sortAsc.value ? aValue - bValue : bValue - aValue;
         });
       }
 
@@ -176,7 +181,7 @@ export default defineComponent({
         description: newProjectDescription.value,
         status: "Active",
         createdAt: new Date().toISOString(),
-        tasks: [],
+        updatedAt: undefined,
       };
 
       projectsStore.addProject(project);
@@ -204,6 +209,7 @@ export default defineComponent({
       sortAsc,
       columnWidths,
       dayjs,
+      getTaskCount,
     };
   },
 });
