@@ -1,42 +1,63 @@
-# kanban-board
+# Project Task Management Application
 
-This template should help get you started developing with Vue 3 in Vite.
+This project is a task management application built with Vue.js 3 and Pinia. It allows users to view tasks within projects, switch between table and Kanban views, and add new tasks.
 
-## Recommended IDE Setup
+## Features
 
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+- View tasks associated with a project.
+- Switch between table and Kanban views.
+- Add new tasks with name, assignee, status, and due date.
+- Drag-and-drop reordering of tasks in table view.
+- Tasks are stored and managed via a backend API.
 
-## Recommended Browser Setup
+## Technologies Used
 
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
+- Vue.js 3
+- TypeScript
+- Pinia for state management
+- Vue Router
+- Day.js for date formatting
+- vuedraggable for drag-and-drop functionality
+- Mock API backend
 
-## Type Support for `.vue` Imports in TS
+## Installation
 
-TypeScript cannot handle type information for `.vue` imports by default, so we replace the `tsc` CLI with `vue-tsc` for type checking. In editors, we need [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) to make the TypeScript language service aware of `.vue` types.
+1. Clone the repository:
 
-## Customize configuration
+   ```bash
+   git clone <repository-url>
+   cd <repository-folder>
+   ```
 
-See [Vite Configuration Reference](https://vite.dev/config/).
+2. Install dependencies:
 
-## Project Setup
+   ```bash
+   npm install
+   ```
 
-```sh
-npm install
-```
+3. Start the development server:
 
-### Compile and Hot-Reload for Development
+   ```bash
+   npm run dev
+   ```
 
-```sh
-npm run dev
-```
+4. Open the application in your browser at `http://localhost:5173` (or the port shown in the terminal).
 
-### Type-Check, Compile and Minify for Production
+## Project Structure
 
-```sh
-npm run build
-```
+- `src/view` - Vue components including `TaskTable`, `TaskKanban`, and `NewTaskModal`.
+- `src/stores` - Pinia stores for projects and tasks.
+- `src/api` - API configuration.
+- `src/types` - TypeScript types for tasks and projects.
+
+## Usage
+
+- Navigate to a project to see its tasks.
+- Use the view switch to toggle between table and Kanban views.
+- Click "Add Task" to create a new task.
+- Drag and drop tasks in table view to reorder them.
+
+## Backend
+
+- The project uses a mock API for development.
+- Tasks are fetched, added, and reordered via API calls.
