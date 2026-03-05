@@ -3,6 +3,7 @@
     <!-- Filters -->
     <div class="filters">
       <input v-model="filterName" placeholder="Пошук за назвою" />
+
       <select v-model="filterStatus">
         <option value="">Всі статуси</option>
         <option value="To do">To do</option>
@@ -11,28 +12,55 @@
       </select>
     </div>
 
+    <p class="table-hint">Натисніть на заголовок колонки, щоб відсортувати</p>
+
     <!-- Table -->
     <table class="tasks-table">
       <thead>
         <tr>
-          <th @click="sortBy('id')">
-            ID <span v-if="sortKey === 'id'">{{ sortAsc ? "↑" : "↓" }}</span>
+          <th>
+            <div class="th-content sortable" @click="sortBy('id')">
+              ID
+              <span class="sort-icon">
+                {{ sortKey === "id" ? (sortAsc ? "↑" : "↓") : "↕" }}
+              </span>
+            </div>
           </th>
-          <th @click="sortBy('name')">
-            Назва
-            <span v-if="sortKey === 'name'">{{ sortAsc ? "↑" : "↓" }}</span>
+
+          <th>
+            <div class="th-content sortable" @click="sortBy('name')">
+              Назва
+              <span class="sort-icon">
+                {{ sortKey === "name" ? (sortAsc ? "↑" : "↓") : "↕" }}
+              </span>
+            </div>
           </th>
-          <th @click="sortBy('assignee')">
-            Виконавець
-            <span v-if="sortKey === 'assignee'">{{ sortAsc ? "↑" : "↓" }}</span>
+
+          <th>
+            <div class="th-content sortable" @click="sortBy('assignee')">
+              Виконавець
+              <span class="sort-icon">
+                {{ sortKey === "assignee" ? (sortAsc ? "↑" : "↓") : "↕" }}
+              </span>
+            </div>
           </th>
-          <th @click="sortBy('status')">
-            Статус
-            <span v-if="sortKey === 'status'">{{ sortAsc ? "↑" : "↓" }}</span>
+
+          <th>
+            <div class="th-content sortable" @click="sortBy('status')">
+              Статус
+              <span class="sort-icon">
+                {{ sortKey === "status" ? (sortAsc ? "↑" : "↓") : "↕" }}
+              </span>
+            </div>
           </th>
-          <th @click="sortBy('dueDate')">
-            Термін
-            <span v-if="sortKey === 'dueDate'">{{ sortAsc ? "↑" : "↓" }}</span>
+
+          <th>
+            <div class="th-content sortable" @click="sortBy('dueDate')">
+              Термін виконання
+              <span class="sort-icon">
+                {{ sortKey === "dueDate" ? (sortAsc ? "↑" : "↓") : "↕" }}
+              </span>
+            </div>
           </th>
         </tr>
       </thead>
@@ -157,11 +185,35 @@ const formatDate = (date: string) => dayjs(date).format("DD.MM.YYYY");
 .tasks-table td {
   border: 1px solid #ccc;
   padding: 6px 10px;
-  text-align: left;
+  text-align: center;
 }
 
-.tasks-table th {
+/* header style */
+
+.th-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.sortable {
   cursor: pointer;
-  background: #f0f0f0;
+  transition: color 0.15s;
+}
+
+.sortable:hover {
+  color: #2563eb;
+}
+
+.sort-icon {
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+.table-hint {
+  font-size: 13px;
+  color: #666;
+  margin-bottom: 8px;
 }
 </style>

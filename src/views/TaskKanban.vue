@@ -1,7 +1,7 @@
 <template>
   <div class="kanban">
     <div
-      class="kanban-column"
+      class="kanban-column kanban-container"
       v-for="status in statuses"
       :key="status"
       :data-status="status"
@@ -15,12 +15,14 @@
         @end="onDragEnd"
       >
         <template #item="{ element: task }">
-          <div class="kanban-card">
-            <p>
-              <strong>{{ task.name }}</strong>
-            </p>
-            <p v-if="task.assignee">Виконавець: {{ task.assignee }}</p>
-            <p>Термін: {{ formatDate(task.dueDate) }}</p>
+          <div>
+            <div class="kanban-card">
+              <p>
+                <strong>{{ task.name }}</strong>
+              </p>
+              <p v-if="task.assignee">Виконавець: {{ task.assignee }}</p>
+              <p>Термін виконання: {{ formatDate(task.dueDate) }}</p>
+            </div>
           </div>
         </template>
 
@@ -103,6 +105,10 @@ const onDragEnd = () => {
 .kanban {
   display: flex;
   gap: 20px;
+}
+
+.kanban-container {
+  margin-top: 20px;
 }
 
 .kanban-column {

@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="project-details">
     <h1>Проєкти</h1>
 
     <!-- Filters -->
@@ -12,31 +12,49 @@
       </select>
     </div>
 
-    <!-- Add Button -->
     <button @click="showModal = true">Додати проєкт</button>
 
-    <!-- Table -->
+    <p class="table-hint">Натисніть на заголовок колонки, щоб відсортувати</p>
+
     <table class="projects-table">
       <thead>
         <tr>
           <th :style="{ width: columnWidths.id + 'px' }">
-            <div class="th-content" @click="sortBy('id')">
+            <div
+              class="th-content sortable"
+              @click="sortBy('id')"
+              title="Сортувати"
+            >
               ID
-              <span v-if="sortKey === 'id'">{{ sortAsc ? "↑" : "↓" }}</span>
+              <span class="sort-icon">
+                {{ sortKey === "id" ? (sortAsc ? "↑" : "↓") : "↕" }}
+              </span>
             </div>
           </th>
 
           <th :style="{ width: columnWidths.name + 'px' }">
-            <div class="th-content" @click="sortBy('name')">
+            <div
+              class="th-content sortable"
+              @click="sortBy('name')"
+              title="Сортувати"
+            >
               Назва
-              <span v-if="sortKey === 'name'">{{ sortAsc ? "↑" : "↓" }}</span>
+              <span class="sort-icon">
+                {{ sortKey === "name" ? (sortAsc ? "↑" : "↓") : "↕" }}
+              </span>
             </div>
           </th>
 
           <th :style="{ width: columnWidths.tasks + 'px' }">
-            <div class="th-content" @click="sortBy('tasks')">
+            <div
+              class="th-content sortable"
+              @click="sortBy('tasks')"
+              title="Сортувати"
+            >
               Кількість завдань
-              <span v-if="sortKey === 'tasks'">{{ sortAsc ? "↑" : "↓" }}</span>
+              <span class="sort-icon">
+                {{ sortKey === "tasks" ? (sortAsc ? "↑" : "↓") : "↕" }}
+              </span>
             </div>
           </th>
 
@@ -49,6 +67,7 @@
           </th>
         </tr>
       </thead>
+
       <tbody>
         <tr
           v-for="project in filteredAndSortedProjects"
@@ -71,11 +90,14 @@
     <div v-if="showModal" class="modal-overlay">
       <div class="modal-content">
         <h3>Новий проєкт</h3>
+
         <input v-model="newProjectName" placeholder="Назва проєкту" />
+
         <textarea
           v-model="newProjectDescription"
           placeholder="Опис проєкту"
         ></textarea>
+
         <div class="modal-actions">
           <button @click="addProject">Зберегти</button>
           <button @click="showModal = false">Відмінити</button>
@@ -216,6 +238,12 @@ export default defineComponent({
 </script>
 
 <style lang="scss">
+.project-details {
+  max-width: 1000px;
+  margin: 40px auto;
+  padding: 20px;
+}
+
 table {
   width: 100%;
   border-collapse: collapse;
@@ -234,10 +262,34 @@ table {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+  text-align: center;
 }
 
 .th-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.sortable {
   cursor: pointer;
+  transition: color 0.15s;
+}
+
+.sortable:hover {
+  color: #2563eb;
+}
+
+.sort-icon {
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+.table-hint {
+  font-size: 13px;
+  color: #666;
+  margin: 10px 0;
 }
 
 .clickable-row {

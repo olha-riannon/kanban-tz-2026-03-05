@@ -2,7 +2,7 @@ export interface Task {
   id: number;
   name: string;
   assignee?: string;
-  status: "To do" | "In progress" | "Done";
+  status: string;
   dueDate: string;
   projectId: number;
 }

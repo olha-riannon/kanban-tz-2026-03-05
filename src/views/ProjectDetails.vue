@@ -102,7 +102,14 @@ const project = computed<Project | undefined>(() =>
 const tasks = computed(() => tasksStore.getTasksByProject(projectId));
 
 // --- Users ---
-const users = ref<string[]>(["Alice", "Bob", "Charlie"]);
+const users = ref<string[]>([
+  "Johnny",
+  "Valerie",
+  "Judy",
+  "Rouge",
+  "Kerry",
+  "So Mi",
+]);
 
 // --- Modal & view mode ---
 const showModal = ref(false);
@@ -159,7 +166,7 @@ const goBack = () => router.back();
 
 <style scoped>
 .project-details {
-  max-width: 800px;
+  max-width: 1000px;
   margin: 40px auto;
   padding: 20px;
 }
